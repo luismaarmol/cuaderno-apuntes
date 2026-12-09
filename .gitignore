@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+# Datos reales y secretos: nunca a GitHub
+.env
+.env.*
+datos-reales/
+*.backup.json
+CLAUDE.local.md

@@ -1,0 +1,56 @@
+/* PORTÁTIL / ESCRITORIO / iPad en horizontal (≥900 px):
+   barra lateral fija, redimensionable y plegable + editor + panel derecho opcional. */
+@media (min-width: 900px) {
+  .app {
+    grid-template-columns: var(--sb-w) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    transition: grid-template-columns var(--dur-3) var(--ease-out);
+  }
+  .app.sb-collapsed { grid-template-columns: 0px minmax(0, 1fr) auto; }
+  .app.sb-resizing { transition: none; }
+  .sidebar {
+    position: relative; grid-column: 1; grid-row: 1; width: auto; transform: none; box-shadow: none;
+    border-right: 1px solid var(--line); overflow: hidden; padding-top: 0;
+  }
+  .app.sb-collapsed .sidebar { visibility: hidden; border-right: 0; }
+  .app.sb-open .sidebar { box-shadow: none; }
+  .scrim, .edge-swipe { display: none; }
+  .main { grid-column: 2; }
+  .only-drawer { display: none !important; }
+  .app:not(.sb-collapsed) .topbar .menu-btn { display: none; }
+  .sb-resizer { position: absolute; top: 0; right: -3px; bottom: 0; width: 7px; cursor: col-resize; z-index: 2; }
+  .sb-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 1px; background: transparent; transition: background var(--dur-1); }
+  .sb-resizer:hover::after, .app.sb-resizing .sb-resizer::after { background: var(--accent); width: 2px; }
+  .topbar { padding-top: 0; height: var(--topbar-h); }
+
+  /* Panel derecho */
+  .rpanel {
+    display: flex; flex-direction: column; grid-column: 3; grid-row: 1;
+    width: 0; overflow: hidden; background: var(--bg); border-left: 1px solid transparent;
+    transition: width var(--dur-3) var(--ease-out);
+  }
+  .app.rp-open .rpanel { width: var(--rp-w); border-left-color: var(--line); }
+}
+@media (max-width: 899.98px) { .sb-resizer { display: none; } }
+
+/* Entre 900 y 1199 px el panel derecho flota encima del editor para no estrecharlo */
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .rpanel { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-panel); width: var(--rp-w) !important;
+    transform: translateX(102%); transition: transform var(--dur-3) var(--ease-out); border-left: 1px solid var(--line); }
+  .app.rp-open .rpanel { transform: none; box-shadow: var(--sh-pop); }
+  .app.rp-open .scrim { display: block; opacity: 1; pointer-events: auto; background: transparent; }
+}
+
+/* Ratón: estados hover y filas compactas */
+@media (hover: hover) and (pointer: fine) {
+  .srow:hover { background: var(--bg-hover); color: var(--ink); }
+  .crumb:hover { background: var(--bg-hover); color: var(--ink); }
+}
+
+/* Pantallas grandes (≥1440 px): más aire, el texto sigue con ancho de lectura */
+@media (min-width: 1440px) {
+  .topbar { padding-left: var(--s4); padding-right: var(--s4); }
+}
+
+/* Sin página abierta, el panel derecho no ocupa sitio */
+@media (min-width: 900px) { .app.no-page .rpanel { width: 0 !important; border-left-color: transparent !important; transform: translateX(102%); box-shadow: none; } .app.no-page.rp-open .scrim { display: none; } }

@@ -1,0 +1,111 @@
+/* Estructura de la app — MÓVIL PRIMERO (<640 px).
+   tablet.css y desktop.css solo añaden cambios para pantallas mayores. */
+.app {
+  position: relative; height: 100vh; height: 100dvh; width: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden; background: var(--bg);
+}
+
+/* ---------- Zona principal ---------- */
+.main { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+.topbar {
+  flex: none; display: flex; align-items: center; gap: var(--s1);
+  height: calc(var(--topbar-h) + var(--sat)); padding: var(--sat) calc(var(--s2) + var(--sar)) 0 calc(var(--s2) + var(--sal));
+  background: var(--bg); position: relative; z-index: var(--z-bars);
+  -webkit-user-select: none; user-select: none;
+}
+.topbar.scrolled { box-shadow: 0 1px 0 var(--line); }
+.crumbs { flex: 1 1 auto; display: flex; align-items: center; gap: 2px; overflow: hidden; font-size: var(--fs-ui); color: var(--muted); }
+.crumb { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; min-height: 28px; padding: 0 6px; border-radius: var(--r1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.crumb:last-child { color: var(--ink); max-width: none; }
+.crumb-sep { color: var(--faint); flex: none; }
+.crumb .emo { font-size: 15px; line-height: 1; }
+.crumbs .crumb:not(:last-child), .crumbs .crumb-sep { display: none; } /* en móvil solo el título actual */
+.save-state { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; padding: 0 var(--s1); }
+.save-state .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+.save-state[data-s="saving"] .dot { background: var(--warn); }
+.save-state[data-s="error"], .save-state[data-s="offline"] { color: var(--danger); }
+.save-state[data-s="error"] .dot, .save-state[data-s="offline"] .dot { background: var(--danger); }
+.save-state .txt { display: none; }
+.view {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding: 96px 0 140px;
+  padding-left: var(--sal); padding-right: var(--sar);
+}
+.view:focus { outline: none; }
+#tb-acts { flex: none; }
+
+/* ---------- Barra inferior (solo móvil) ---------- */
+.bottomnav {
+  grid-column: 1; grid-row: 2; z-index: var(--z-bars);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--bottomnav-h) + var(--sab)); padding: 0 var(--sar) var(--sab) var(--sal);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  border-top: 1px solid var(--line);
+}
+.bn-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--tap);
+  font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .01em; }
+.bn-btn .ic { width: 22px; height: 22px; }
+.bn-btn[aria-current="page"] { color: var(--accent); }
+.bn-new .bn-plus { display: grid; place-items: center; width: 40px; height: 32px; border-radius: var(--r3); background: var(--accent); color: var(--on-accent); }
+.bn-new .bn-plus .ic { width: 20px; height: 20px; stroke-width: 2.2; }
+.app.typing .bottomnav { display: none; }
+
+/* ---------- Barra lateral: panel deslizante en móvil ---------- */
+.sidebar {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: var(--z-sidebar);
+  width: min(86vw, 340px); display: flex; flex-direction: column;
+  background: var(--bg-side); padding: var(--sat) 0 var(--sab) var(--sal);
+  transform: translateX(-102%); transition: transform var(--dur-3) var(--ease-out);
+  box-shadow: none; -webkit-user-select: none; user-select: none; touch-action: pan-y;
+}
+.app.sb-open .sidebar { transform: none; box-shadow: var(--sh-pop); }
+.app.sb-dragging .sidebar, .app.sb-dragging .scrim { transition: none; }
+.scrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--dur-3) var(--ease-out); }
+.app.sb-open .scrim, .app.rp-overlay .scrim { opacity: 1; pointer-events: auto; }
+.edge-swipe { position: fixed; left: 0; top: 0; bottom: 0; width: 22px; z-index: 5; }
+
+.sb-head { flex: none; display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s3) var(--s2) var(--s4); }
+.sb-brand { flex: 1; display: flex; align-items: center; gap: var(--s2); font-weight: 650; font-size: 15px; color: var(--ink); }
+.sb-logo { width: 26px; height: 26px; flex: none; display: block; }
+.sb-quick { flex: none; display: grid; gap: 1px; padding: 0 var(--s2) var(--s2); }
+.sb-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s2) var(--s5); }
+.sb-foot { flex: none; display: grid; gap: 1px; padding: var(--s2); border-top: 1px solid var(--line); }
+.sb-sec { margin-top: var(--s4); }
+.sb-sec-head { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 var(--s1) 0 var(--s3); font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+@media (pointer: coarse) { .sb-sec-head { height: var(--tap); } }
+
+/* Fila genérica (barra lateral, listas) */
+.srow {
+  position: relative; display: flex; align-items: center; gap: var(--s2); width: 100%;
+  min-height: var(--row); padding: 0 var(--s2) 0 var(--s3); border-radius: var(--r2);
+  font-size: var(--fs-ui); color: var(--ink-2); text-align: left;
+}
+.srow .ic { color: var(--muted); }
+.srow .lbl { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow .kbd { opacity: .8; }
+.srow:active { background: var(--bg-active); }
+.srow[aria-current="page"] { background: var(--bg-active); color: var(--ink); font-weight: 500; }
+
+/* ---------- Panel derecho: oculto en móvil (se usan hojas inferiores) ---------- */
+.rpanel { display: none; }
+
+/* ---------- Barra de formato sobre el teclado (táctil) ---------- */
+.kbbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-kbbar);
+  height: var(--kbbar-h); display: none; align-items: center; gap: 2px;
+  padding: 0 calc(var(--s1) + var(--sar)) 0 calc(var(--s1) + var(--sal));
+  background: var(--bg-elev); border-top: 1px solid var(--line);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-user-select: none; user-select: none;
+  transform: translateY(calc(-1 * var(--kb-offset, 0px)));
+}
+.kbbar::-webkit-scrollbar { display: none; }
+.kbbar.top { top: calc(var(--topbar-h) + var(--sat)); bottom: auto; transform: none; border-top: 0; border-bottom: 1px solid var(--line); }
+.app.kb-open .kbbar { display: flex; }
+.kbbar .ibtn { width: 42px; height: 40px; color: var(--ink-2); }
+.kbbar .ibtn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.kbbar .sep { width: 1px; height: 22px; background: var(--line); flex: none; margin: 0 2px; }
+.kbbar .ibtn.done { margin-left: auto; color: var(--accent); }
+.app.kb-top .view { padding-top: var(--kbbar-h); }
+.kb-pad { height: calc(var(--kbbar-h) + 24px); }

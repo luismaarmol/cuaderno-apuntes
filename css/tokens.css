@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Cuaderno · Sistema de diseño (tokens)
+   VOICE   tranquilo y legible, como un cuaderno limpio: mucho blanco, cero ruido
+   IDEA    la página de un cuaderno de apuntes; la interfaz se aparta del texto
+   PICTURE el propio contenido (el editor) es la imagen principal
+   COLOUR  papel blanco / grafito, tinta azul como único acento
+   TYPE    fuente del sistema (SF en Apple) para que se sienta nativa; mono para código
+   LAYOUT  móvil primero; barra lateral + editor + panel en pantallas grandes
+   Todas las demás hojas de estilo usan SOLO estas variables.
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  /* — Superficies — */
+  --bg:          light-dark(#ffffff, #191919);
+  --bg-side:     light-dark(#f7f7f5, #1f1f1f);
+  --bg-elev:     light-dark(#ffffff, #252525);
+  --bg-inset:    light-dark(#f4f4f1, #232323);
+  --bg-hover:    light-dark(rgba(55, 53, 47, .06), rgba(255, 255, 255, .055));
+  --bg-active:   light-dark(rgba(55, 53, 47, .11), rgba(255, 255, 255, .1));
+  --scrim:       light-dark(rgba(15, 15, 15, .32), rgba(0, 0, 0, .55));
+
+  /* — Texto — */
+  --ink:         light-dark(#2b2a27, #e9e8e5);
+  --ink-2:       light-dark(#4f4e4a, #c4c3bf);
+  --muted:       light-dark(#6b6a65, #a09f9b);   /* ≥ 4.5:1 sobre --bg y --bg-side */
+  --faint:       light-dark(#9a9994, #6f6e6a);   /* solo marcadores de posición y decoración */
+
+  /* — Líneas — */
+  --line:        light-dark(#ebeae6, #2c2c2c);
+  --line-strong: light-dark(#d9d8d3, #3a3a3a);
+
+  /* — Acento: tinta azul — */
+  --accent:      light-dark(#2350c2, #86a8ff);
+  --accent-hover:light-dark(#1b419f, #a3bdff);
+  --on-accent:   light-dark(#ffffff, #0d1630);
+  --accent-soft: light-dark(#eaf0fd, #1d2740);
+  --selection:   light-dark(rgba(35, 80, 194, .18), rgba(134, 168, 255, .28));
+  --focus:       light-dark(#2350c2, #86a8ff);
+
+  /* — Estados — */
+  --danger:      light-dark(#c2352a, #ff8578);
+  --danger-soft: light-dark(#fdecea, #3a1f1c);
+  --success:     light-dark(#1e7a4c, #63d49c);
+  --warn:        light-dark(#9a6700, #f0c060);
+
+  /* — Colores de callouts y etiquetas (fondo / texto) — */
+  --c-gray-bg:   light-dark(#f1f1ef, #2a2a2a);  --c-gray-fg:   light-dark(#55534e, #c9c8c4);
+  --c-brown-bg:  light-dark(#f4eeee, #2f2724);  --c-brown-fg:  light-dark(#7a5a46, #d8b9a3);
+  --c-orange-bg: light-dark(#fbecdd, #3a2a1c);  --c-orange-fg: light-dark(#a3530f, #f3b27a);
+  --c-yellow-bg: light-dark(#fbf3db, #38321b);  --c-yellow-fg: light-dark(#8a6a00, #ecd070);
+  --c-green-bg:  light-dark(#edf3ec, #1f2e25);  --c-green-fg:  light-dark(#2f6b45, #8fd3a8);
+  --c-blue-bg:   light-dark(#e7f0fb, #1c2a3d);  --c-blue-fg:   light-dark(#1f5fa8, #8fbcf2);
+  --c-purple-bg: light-dark(#f2edfa, #2c2440);  --c-purple-fg: light-dark(#6a42a8, #c4a8f2);
+  --c-pink-bg:   light-dark(#faeef4, #3a2030);  --c-pink-fg:   light-dark(#a33a72, #f2a8cf);
+  --c-red-bg:    light-dark(#fbe9e7, #3b201d);  --c-red-fg:    light-dark(#b0372b, #f4a49a);
+  --mark-bg:     light-dark(#fff1a8, #5a4a10);
+
+  /* — Código — */
+  --code-bg:     light-dark(#f6f6f3, #202020);
+  --code-inline: light-dark(#c0392b, #ff8f8f);
+  --hl-keyword:  light-dark(#a626a4, #d39cf0);
+  --hl-string:   light-dark(#2f7a3a, #9bd59b);
+  --hl-number:   light-dark(#b0570e, #f0b072);
+  --hl-comment:  light-dark(#8a8983, #7f7e79);
+  --hl-title:    light-dark(#2350c2, #86a8ff);
+  --hl-attr:     light-dark(#986801, #e6c07b);
+
+  /* — Tipografía — */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-ui: 14.5px;
+  --fs-body: clamp(16px, 15.6px + .12vw, 17px);
+  --fs-h3: clamp(18px, 17px + .3vw, 20px);
+  --fs-h2: clamp(21px, 19.5px + .45vw, 24px);
+  --fs-h1: clamp(24px, 22px + .7vw, 30px);
+  --fs-title: clamp(30px, 26px + 1.3vw, 40px);
+  --lh-body: 1.6;
+  --lh-tight: 1.25;
+
+  /* — Espaciado (ritmo de 4 px) — */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --pad-page: clamp(20px, 5.5vw, 96px);
+
+  /* — Radios y sombras — */
+  --r1: 4px; --r2: 6px; --r3: 10px; --r4: 14px; --r5: 20px; --r-pill: 999px;
+  --sh-1: 0 1px 2px light-dark(rgba(15, 15, 15, .06), rgba(0, 0, 0, .4));
+  --sh-pop: 0 0 0 1px light-dark(rgba(15, 15, 15, .07), rgba(255, 255, 255, .07)), 0 10px 28px light-dark(rgba(15, 15, 15, .14), rgba(0, 0, 0, .55));
+  --sh-sheet: 0 -1px 0 light-dark(rgba(15, 15, 15, .06), rgba(255, 255, 255, .06)), 0 -12px 32px light-dark(rgba(15, 15, 15, .14), rgba(0, 0, 0, .5));
+
+  /* — Medidas de la interfaz — */
+  --tap: 44px;          /* zona táctil mínima */
+  --row: 30px;          /* filas de la barra lateral con ratón */
+  --ctl: 32px;          /* botones de icono con ratón */
+  --sb-w: 264px;
+  --rp-w: 340px;
+  --read-w: 720px;      /* ancho cómodo de lectura */
+  --topbar-h: 48px;
+  --bottomnav-h: 56px;
+  --kbbar-h: 46px;
+
+  /* — Zonas seguras (iPhone) — */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* — Movimiento — */
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 300ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* — Capas — */
+  --z-sidebar: 40; --z-scrim: 35; --z-bars: 30; --z-panel: 45; --z-kbbar: 50;
+  --z-sheet: 70; --z-menu: 80; --z-dialog: 90; --z-toast: 100;
+}
+
+/* El tema lo marca primero el visor de Claude (data-theme) y, si eliges uno a mano, gana el tuyo (data-cu-theme). */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+:root[data-cu-theme="light"] { color-scheme: light; }
+:root[data-cu-theme="dark"]  { color-scheme: dark; }
+
+/* Entrada táctil: todo crece a 44 px */
+@media (pointer: coarse) {
+  :root { --row: 44px; --ctl: 44px; --fs-ui: 16px; }
+}
+
+/* Página ancha (ajuste) y pantallas grandes */
+:root[data-width="wide"] { --read-w: 960px; }
+@media (min-width: 1440px) { :root { --read-w: 760px; --sb-w: 280px; --rp-w: 360px; } :root[data-width="wide"] { --read-w: 1040px; } }
+
+/* Tamaño de texto (ajuste) */
+:root[data-text="large"] { --fs-body: clamp(17.5px, 17px + .15vw, 18.5px); }
+
+/* Reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 1ms; --dur-2: 1ms; --dur-3: 1ms; }
+}

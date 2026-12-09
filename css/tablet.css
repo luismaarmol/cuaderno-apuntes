@@ -1,0 +1,13 @@
+/* TABLET (≥640 px): iPad en vertical y ventanas medianas.
+   Sin barra inferior; barra lateral desplegable; paneles en hojas inferiores. */
+@media (min-width: 640px) {
+  .app { grid-template-rows: minmax(0, 1fr); }
+  .bottomnav { display: none; }
+  .topbar { padding-left: calc(var(--s3) + var(--sal)); padding-right: calc(var(--s3) + var(--sar)); }
+  .crumbs .crumb:not(:last-child), .crumbs .crumb-sep { display: inline-flex; }
+  .crumbs .crumb:not(:last-child) { max-width: 160px; }
+  .save-state .txt { display: inline; }
+  .sidebar { width: 320px; }
+  .only-phone { display: none !important; }
+}
+@media (max-width: 639.98px) { .not-phone { display: none !important; } }
