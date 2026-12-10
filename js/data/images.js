@@ -6,7 +6,10 @@
   const MAX_INPUT = 40 * 1048576;
   const MAX_OUTPUT = 19 * 1048576;
 
-  const url = (assetId) => (window.__mockBlobs && window.__mockBlobs[assetId]) || '/_blob/' + assetId;
+  const LOCAL = !!(Cu.env && Cu.env.local);
+  // En modo local la imagen está en IndexedDB (localdb.js); si no existe, una URL blob: que falla al cargarla
+  const url = (assetId) => (window.__mockBlobs && window.__mockBlobs[assetId]) ||
+    (LOCAL ? (Cu.localCaps && Cu.localCaps.assets.urlOf(assetId)) || 'blob:' + location.origin + '/sin-imagen-' + assetId : '/_blob/' + assetId);
 
   async function decode(file) {
     if ('createImageBitmap' in window) {
@@ -56,7 +59,7 @@
     if (c === 'quota_or_state') return 'No queda espacio para más imágenes. Borra algunas que no uses.';
     if (c === 'rate_limited') return 'Demasiadas subidas seguidas. Espera unos segundos y reintenta.';
     if (c === 'unsupported_type') return 'Ese formato de imagen no se admite. Usa JPG, PNG o WebP.';
-    if (!navigator.onLine) return 'Sin conexión: la imagen se subirá cuando reintentes con internet.';
+    if (!LOCAL && !navigator.onLine) return 'Sin conexión: la imagen se subirá cuando reintentes con internet.';
     return 'No se ha podido subir la imagen. Reintenta.' + (c ? ' (' + c + ')' : '');
   }
 

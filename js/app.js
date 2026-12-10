@@ -4,6 +4,7 @@
   const { $, $$, bus, layout, h } = Cu.util;
   const st = () => Cu.store;
 
+  const LOCAL = !!(Cu.env && Cu.env.local);
   const app = (Cu.app = { route: { name: 'home' }, editor: null, focusTitleNext: null });
 
   function parse() {
@@ -25,7 +26,9 @@
     $$('.bn-btn[data-nav]').forEach((b) => b.setAttribute('aria-current', b.dataset.nav === nav ? 'page' : 'false'));
     $$('.srow[data-nav]').forEach((b) => b.setAttribute('aria-current', b.dataset.nav === (r.name === 'estudiar' ? 'estudiar' : nav) ? 'page' : 'false'));
     if (r.page) Cu.sidebar.reveal(r.page);
+    if (LOCAL && (r.name === 'ia' || r.name === 'estudiar')) { Cu.views.renderAINotice(); r.name = 'ai-off'; }
     switch (r.name) {
+      case 'ai-off': break;
       case 'page': Cu.views.renderPage(r.page); break;
       case 'subject': Cu.views.renderSubject(r.subject); break;
       case 'buscar': Cu.views.renderSearch(); break;
@@ -121,7 +124,8 @@
     try { await st().init(); }
     catch (e) {
       console.error(e);
-      const msg = e && e.code === 'no_db' ? 'No se puede acceder a tus datos. Abre Cuaderno desde Claude con tu sesión iniciada.'
+      const msg = LOCAL && e && e.code === 'no_db' ? 'Este navegador no deja guardar datos (IndexedDB). Prueba fuera del modo privado o con otro navegador.'
+        : e && e.code === 'no_db' ? 'No se puede acceder a tus datos. Abre Cuaderno desde Claude con tu sesión iniciada.'
         : e && e.code === 'no_user' ? 'Esta vista no tiene un espacio privado para guardar apuntes. Ábrela con tu cuenta de Claude.'
         : (e && e.message) || Cu.db.explain(e).msg;
       const retry = h('button', { type: 'button', class: 'btn btn-primary', text: 'Reintentar' });
@@ -136,14 +140,42 @@
       }
       return;
     }
+    if (LOCAL) seedOnce();
     Cu.shell.applySettings(st().settings);
     Cu.ai.dictationAvailable().catch(() => {});
     Cu.sidebar.render();
     route();
+    demoBanner();
     bootEl.classList.add('gone'); setTimeout(() => bootEl.remove(), 400);
     if (Cu.offline) Cu.offline.start();
     if (Cu.desktopApp) Cu.desktopApp.init();
   }
+  /** Modo local: la primera vez que se abre la demo en este navegador, se cargan los apuntes de ejemplo.
+      La marca va fuera de las claves «cg.» para que «Borrar todos los datos» deje la app vacía de verdad. */
+  function seedOnce() {
+    const K = 'cuaderno-web.seeded';
+    try { if (localStorage.getItem(K)) return; localStorage.setItem(K, String(Date.now())); } catch (e) { return; }
+    if (st().state.pages.size || st().state.subjects.size || st().state.readOnly) return;
+    try { Cu.sample.create(); } catch (e) { console.warn('No se han podido crear los datos de ejemplo', e); }
+  }
+  /** Modo local: aviso de demo mientras haya apuntes de ejemplo, con «Empezar de cero» (borra todo, con confirmación) */
+  function demoBanner() {
+    if (!LOCAL || !st().state.ready) return;
+    const has = st().livePages().some((p) => (p.tags || []).includes('ejemplo'));
+    let b = $('#demo-banner');
+    if (!has) { if (b) b.remove(); return; }
+    if (b) return;
+    const btn = h('button', { type: 'button', class: 'btn btn-sm btn-outline', text: 'Empezar de cero' });
+    btn.addEventListener('click', async () => {
+      if (!(await Cu.layers.confirm({ title: '¿Empezar de cero?', msg: 'Se borrarán los apuntes de ejemplo y todo lo que hayas creado en este navegador. No se puede deshacer.', ok: 'Borrar y empezar', danger: true }))) return;
+      btn.disabled = true; btn.textContent = 'Borrando…';
+      try { await Cu.sample.wipe(); } catch (e) { btn.disabled = false; btn.textContent = 'Empezar de cero'; Cu.layers.toast('No se ha podido borrar todo. Inténtalo de nuevo.', { err: true }); }
+    });
+    b = h('div', { id: 'demo-banner', class: 'banner info demo-banner', role: 'status' }, h('span', { class: 'demo-ic', html: Cu.icon('info', 'ic-sm') }), h('span', { class: 'demo-txt', text: 'Demo con datos ficticios' }), btn);
+    $('#main').prepend(b);
+  }
+  if (LOCAL) bus.on('pages', Cu.util.debounce(demoBanner, 150));
+
   function startOffline(snap, bootEl) {
     st().loadOffline(snap); document.documentElement.classList.add('is-offline');
     Cu.shell.applySettings(st().settings);

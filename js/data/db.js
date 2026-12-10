@@ -9,7 +9,11 @@
   let db = null, user = null, assets = null, uid = null, ws = null;
   const DEVICE = (() => { try { let d = sessionStorage.getItem('cu.device'); if (!d) { d = Cu.util.uid(8); sessionStorage.setItem('cu.device', d); } return d; } catch (e) { return Cu.util.uid(8); } })();
 
+  const LOCAL = !!(Cu.env && Cu.env.local); // navegador normal: capacidades locales (localdb.js), sin esperas
+  const online = () => LOCAL || navigator.onLine;
+
   async function cap(name) {
+    if (LOCAL) { try { await Cu.localCaps.ready; return Cu.localCaps[name] || null; } catch (e) { return null; } }
     for (let i = 0; i < 60 && !(window.claude && window.claude.use); i++) await sleep(100);
     if (!(window.claude && window.claude.use)) return null;
     try { return await Promise.race([window.claude.use(name), sleep(10000).then(() => null)]); } catch (e) { return null; }
@@ -29,7 +33,7 @@
   /* ---------- Mensajes de error claros ---------- */
   function explain(err) {
     const c = err && err.code;
-    if (!navigator.onLine) return { kind: 'offline', msg: 'Sin conexión. Tus cambios se guardarán cuando vuelva internet.' };
+    if (!online()) return { kind: 'offline', msg: 'Sin conexión. Tus cambios se guardarán cuando vuelva internet.' };
     switch (c) {
       case 'quota_exceeded': return { kind: 'quota', msg: 'Has llegado al límite de almacenamiento de la app. Vacía la papelera o borra imágenes que no uses.' };
       case 'invalid_argument': return { kind: 'invalid', msg: 'Esta página es demasiado grande para guardarse de una vez. Divide el contenido en varias páginas.' };
@@ -91,10 +95,10 @@
         return;
       } catch (err) {
         const c = err && err.code;
-        const transient = !c || c === 'unavailable' || c === 'resource_exhausted' || !navigator.onLine;
+        const transient = !c || c === 'unavailable' || c === 'resource_exhausted' || !online();
         if (!transient || i >= 7) throw err;
         lastError = explain(err); status();
-        if (!navigator.onLine) await new Promise((r) => window.addEventListener('online', r, { once: true }));
+        if (!online()) await new Promise((r) => window.addEventListener('online', r, { once: true }));
         else await sleep(delay + Math.random() * 400);
         delay = Math.min(delay * 2, 15000);
       }
@@ -116,11 +120,13 @@
   /** Lee una colección por tandas ordenadas por id (para colecciones grandes) */
   async function getAfter(name, afterId, n = 200) { const s = await col(name).where('id', '>', afterId || '').orderBy('id').limit(n).get(); return s.docs; }
 
-  window.addEventListener('online', () => { lastError = null; status(); });
-  window.addEventListener('offline', () => { lastError = explain({ code: 'unavailable' }); status(); });
+  if (!LOCAL) {
+    window.addEventListener('online', () => { lastError = null; status(); });
+    window.addEventListener('offline', () => { lastError = explain({ code: 'unavailable' }); status(); });
+  }
 
   Cu.db = {
-    connect, write, flush, watchCol, watchDoc, get, getAll, getAfter, pendingCount, explain,
+    connect, write, flush, local: LOCAL, watchCol, watchDoc, get, getAll, getAfter, pendingCount, explain,
     get assets() { return assets; }, get user() { return user; }, get uid() { return uid; }, DEVICE,
   };
 })();

@@ -475,4 +475,15 @@ body.dg-open #kbbar { display: none !important; }
 /* Copia sin conexión: se ocultan las acciones que modifican datos o usan la IA */
 .is-offline .page-hacts, .is-offline .tag-x, .is-offline .prop-btn.ph, .is-offline .needs-online,
 .is-offline [data-nav="new"], .is-offline [data-nav="ia"], .is-offline [data-nav="estudiar"], .is-offline .tree-add, .is-offline .blk-handle { display: none !important; }
+/* Versión web (fuera de Claude): sin IA, con un aviso discreto */
+.is-local [data-nav="ia"], .is-local [data-nav="estudiar"], .is-local .needs-ai { display: none !important; }
+.ai-off-note { margin: 0; padding: var(--s2) var(--s3); color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; }
+/* Aviso de demo (versión web): siempre en una sola línea, también en el móvil */
+.demo-banner { flex: none; white-space: nowrap; min-width: 0; padding-top: calc(var(--s2) + var(--sat)); padding-right: calc(var(--s4) + var(--sar)); padding-left: calc(var(--s4) + var(--sal)); }
+.demo-banner + .topbar { height: var(--topbar-h); padding-top: 0; } /* el aviso ya deja el hueco de la muesca */
+.demo-banner .demo-ic { display: inline-flex; flex: none; }
+.demo-banner .demo-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 639px) { .demo-banner { padding: calc(var(--s1) + var(--sat)) calc(var(--s3) + var(--sar)) var(--s1) calc(var(--s3) + var(--sal)); } .demo-banner .btn { padding-inline: var(--s3); } }
+@media (max-width: 359px) { .demo-banner { padding-left: calc(var(--s2) + var(--sal)); padding-right: calc(var(--s2) + var(--sar)); } .demo-banner .demo-ic { display: none; } .demo-banner .btn { font-size: var(--fs-sm); padding-inline: var(--s2); } }
+.sidebar .ai-off-note { flex: none; padding: 0 var(--s4) var(--s3); }
 .chip-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }

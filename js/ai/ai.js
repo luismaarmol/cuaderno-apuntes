@@ -126,6 +126,16 @@
 
   /* ---------- Descargas (PNG de esquemas) ---------- */
   async function download(filename, data) {
+    if (Cu.env && Cu.env.local) { // navegador normal: descarga clásica con <a download>
+      try {
+        const blob = data instanceof Blob ? data : new Blob([data], { type: /\.md$/i.test(filename) ? 'text/markdown;charset=utf-8' : 'application/octet-stream' });
+        const u = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement('a'), { href: u, download: filename, rel: 'noopener' });
+        a.style.display = 'none'; document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 60000);
+        return true;
+      } catch (e) { Cu.layers.toast('No se ha podido guardar el archivo.', { err: true }); return false; }
+    }
     const dl = await getDownloads();
     if (!dl) { Cu.layers.toast('Las descargas no están disponibles en esta vista.', { err: true }); return false; }
     try { await dl.save({ filename, data }); return true; }
