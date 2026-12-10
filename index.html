@@ -42,6 +42,7 @@
       <button type="button" class="srow" data-nav="papelera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></svg><span class="lbl">Papelera</span></button>
       <button type="button" class="srow not-touch" data-nav="shortcuts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4M7 16h10"/></svg><span class="lbl">Atajos de teclado</span></button>
     </div>
+    <p class="ai-off-note" id="ai-off-note" hidden>Las funciones de IA solo están disponibles en la versión dentro de Claude</p>
     <div id="sb-resizer" class="sb-resizer" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho de la barra lateral" title="Arrastra para cambiar el ancho · doble clic para restablecer"></div>
   </aside>
   <div id="scrim" class="scrim" aria-hidden="true"></div>
@@ -74,8 +75,10 @@
 <div id="boot" class="boot" role="status" aria-live="polite"><div class="boot-in"><span class="spin"></span><span>Abriendo tus apuntes…</span></div></div>
 
 <script src="js/core/util.js"></script>
+<script src="js/core/env.js"></script>
 <script src="js/core/icons.js"></script>
 <script src="js/data/schema.js"></script>
+<script src="js/data/localdb.js"></script>
 <script src="js/data/db.js"></script>
 <script src="js/data/store.js"></script>
 <script src="js/data/images.js"></script>

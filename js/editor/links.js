@@ -126,7 +126,7 @@
     const gbtn = h('button', { type: 'button', class: 'btn btn-outline btn-sm', style: { marginTop: '10px' }, html: Cu.icon('graph', 'ic-sm') + 'Ver en el grafo' });
     gbtn.addEventListener('click', () => { onGo && onGo(); Cu.graph.focus(id); }); wrap.append(gbtn);
     // Sugerencias de la IA
-    if (st().state.offline) return wrap;
+    if (st().state.offline || (Cu.env && Cu.env.local)) return wrap;
     const sug = h('div', { class: 'link-sugs', 'data-page': id });
     const btn = h('button', { type: 'button', class: 'btn btn-outline btn-block', html: Cu.icon('sparkles', 'ic-sm') + 'Sugerir páginas relacionadas' });
     btn.addEventListener('click', () => suggest(id));

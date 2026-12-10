@@ -6,6 +6,7 @@
   const st = () => Cu.store;
   const L = () => Cu.layers;
   const view = () => $('#view');
+  const LOCAL = !!(Cu.env && Cu.env.local); // navegador normal: sin IA (ver js/core/env.js)
 
   /* ---------- Barra superior ---------- */
   function topbar(crumbs, actions = []) {
@@ -99,8 +100,8 @@
     ico.addEventListener('click', () => Cu.emoji.pick(ico, { current: s.icon, onPick: (e) => st().patchSubject(id, { icon: e || '📘' }) }));
     const newBtn = h('button', { type: 'button', class: 'btn btn-primary', html: Cu.icon('plus', 'ic-sm') + 'Nueva página' });
     newBtn.addEventListener('click', () => Cu.app.newPage({ subjectId: id }));
-    const askBtn = h('button', { type: 'button', class: 'btn btn-outline', html: Cu.icon('search', 'ic-sm') + 'Preguntar' }); askBtn.addEventListener('click', () => Cu.chat.ask({ type: 'subject', id }));
-    const stBtn = h('button', { type: 'button', class: 'btn btn-outline', html: Cu.icon('todo', 'ic-sm') + 'Estudiar' }); stBtn.addEventListener('click', () => Cu.study.create({ scope: { type: 'subject', id } }));
+    const askBtn = h('button', { type: 'button', class: 'btn btn-outline needs-ai', html: Cu.icon('search', 'ic-sm') + 'Preguntar' }); askBtn.addEventListener('click', () => Cu.chat.ask({ type: 'subject', id }));
+    const stBtn = h('button', { type: 'button', class: 'btn btn-outline needs-ai', html: Cu.icon('todo', 'ic-sm') + 'Estudiar' }); stBtn.addEventListener('click', () => Cu.study.create({ scope: { type: 'subject', id } }));
     const xpBtn = h('button', { type: 'button', class: 'btn btn-outline', html: Cu.icon('download', 'ic-sm') + 'Exportar' }); xpBtn.addEventListener('click', () => Cu.exporter.dialog({ type: 'subject', id }));
     const list = h('div', { class: 'nlist' });
     const walk = (pid, d) => st().children(id, pid).forEach((p) => { const it = noteRow(p, { meta: fmtRel(p.updatedAt) + (p.words ? ` · ${p.words} palabras` : '') }); it.querySelector('.nrow').style.paddingLeft = 4 + d * 22 + 'px'; list.append(it); walk(p.id, d + 1); });
@@ -154,7 +155,7 @@
     crumbs.push({ label: p.title || 'Sin título', icon: p.icon });
     const star = Cu.ibtn(p.favorite ? 'starFill' : 'star', p.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos', { 'aria-pressed': String(p.favorite) });
     star.addEventListener('click', () => { st().toggleFavorite(p.id); paintPageTop(st().page(p.id)); });
-    const ai = Cu.ibtn('sparkles', 'IA: resumir, mejorar, esquemas…', { class: 'needs-online' }); ai.addEventListener('click', () => Cu.aiPanel.open());
+    const ai = Cu.ibtn('sparkles', 'IA: resumir, mejorar, esquemas…', { class: 'needs-online needs-ai' }); ai.addEventListener('click', () => Cu.aiPanel.open());
     const panel = Cu.ibtn('panelRight', 'Índice, enlaces e información', { 'data-shell': 'panel', class: 'not-phone' });
     const more = Cu.ibtn('more', 'Opciones de la página');
     more.addEventListener('click', () => pageMenu(p.id, more));
@@ -164,9 +165,11 @@
     const p = st().page(id);
     L().menu([
       { label: p.favorite ? 'Quitar de favoritos' : 'Añadir a favoritos', icon: p.favorite ? 'starFill' : 'star', onClick: () => { st().toggleFavorite(id); paintPageTop(st().page(id)); } },
-      { label: 'IA: resumir, mejorar, esquemas…', icon: 'sparkles', onClick: () => Cu.aiPanel.open() },
-      { label: 'Preguntar sobre esta página', icon: 'search', onClick: () => Cu.chat.ask({ type: 'page', id }) },
-      { label: 'Estudiar esta página (test o tarjetas)', icon: 'todo', onClick: () => Cu.study.create({ scope: { type: 'page', id } }) },
+      ...(LOCAL ? [] : [
+        { label: 'IA: resumir, mejorar, esquemas…', icon: 'sparkles', onClick: () => Cu.aiPanel.open() },
+        { label: 'Preguntar sobre esta página', icon: 'search', onClick: () => Cu.chat.ask({ type: 'page', id }) },
+        { label: 'Estudiar esta página (test o tarjetas)', icon: 'todo', onClick: () => Cu.study.create({ scope: { type: 'page', id } }) },
+      ]),
       { label: 'Índice, enlaces e información', icon: 'list2', onClick: () => panelSheet() },
       { label: 'Ver en el grafo', icon: 'graph', onClick: () => Cu.graph.focus(id) },
       { label: 'Exportar (PDF o Markdown)…', icon: 'download', onClick: () => Cu.exporter.dialog({ type: 'page', id, sub: st().hasChildren(p) }) },
@@ -363,12 +366,14 @@
       return dl;
     }
     if (panelTab === 'links') return Cu.links.panel(p.id, { onGo: () => { if (Cu.layers.isOpen()) Cu.layers.closeAll(); } });
+    if (LOCAL) return h('p', { class: 'ai-off-note', text: Cu.env.AI_NOTICE });
     if (panelTab === 'chat') return Cu.chat.el({ compact: true, scope: { type: 'page', id: p.id } });
     return Cu.aiPanel.el();
   }
   function tabs(onSwitch) {
     const t = h('div', { class: 'rp-tabs', role: 'tablist' });
-    [['toc', 'Índice'], ['info', 'Info'], ['links', 'Enlaces'], ['ai', 'IA'], ['chat', 'Chat']].forEach(([k, l]) => { const b = h('button', { type: 'button', class: 'rp-tab', role: 'tab', 'aria-selected': String(panelTab === k), text: l }); b.addEventListener('click', () => { panelTab = k; onSwitch(); }); t.append(b); });
+    if (LOCAL && (panelTab === 'ai' || panelTab === 'chat')) panelTab = 'toc';
+    [['toc', 'Índice'], ['info', 'Info'], ['links', 'Enlaces'], ...(LOCAL ? [] : [['ai', 'IA'], ['chat', 'Chat']])].forEach(([k, l]) => { const b = h('button', { type: 'button', class: 'rp-tab', role: 'tab', 'aria-selected': String(panelTab === k), text: l }); b.addEventListener('click', () => { panelTab = k; onSwitch(); }); t.append(b); });
     return t;
   }
   function renderPanel() {
@@ -494,6 +499,13 @@
     view().replaceChildren(h('div', { class: 'screen chat-screen' }, aiTabs('ia'), Cu.chat.el({})));
   }
 
+  /** Modo local: lo que se ve en #ia y #estudiar */
+  function renderAINotice() {
+    topbar([{ label: 'IA' }]);
+    const home = h('button', { type: 'button', class: 'btn btn-outline', text: 'Ir al inicio' }); home.addEventListener('click', () => Cu.app.navigate('inicio'));
+    view().replaceChildren(h('div', { class: 'screen' }, h('div', { class: 'empty' }, h('span', { html: Cu.icon('sparkles', 'ic-lg'), class: 'muted' }), h('h3', { text: 'IA no disponible en esta versión' }), h('p', { text: Cu.env.AI_NOTICE + '.' }), home)));
+  }
+
   /* ---------- Ajustes ---------- */
   function seg(key, opts) {
     const cur = st().settings[key] || opts[0][0];
@@ -518,16 +530,17 @@
         row('width', 'Ancho de página', 'En pantallas grandes', seg('width', [['normal', 'Normal'], ['wide', 'Ancho']])),
         row('textSize', 'Tamaño del texto', null, seg('text', [['normal', 'Normal'], ['large', 'Grande']])))),
       h('section', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Datos' })), h('div', { class: 'set-group' },
-        row('database', 'Páginas', 'Guardadas en tu espacio privado y sincronizadas entre dispositivos', h('span', { class: 'muted', text: String(n) })),
+        row('database', 'Páginas', LOCAL ? 'Guardadas en este navegador (IndexedDB). No salen de este dispositivo' : 'Guardadas en tu espacio privado y sincronizadas entre dispositivos', h('span', { class: 'muted', text: String(n) })),
         h('div', { class: 'set-row' }, h('span', { html: Cu.icon('image'), class: 'muted' }), h('div', { class: 'txt' }, h('span', { text: 'Imágenes' }), storage, meter)),
         row('trash', 'Papelera', 'Restaurar o borrar para siempre', (() => { const b = h('button', { type: 'button', class: 'btn btn-outline', text: 'Abrir' }); b.addEventListener('click', () => Cu.app.navigate('papelera')); return b; })()),
         row('layers', 'Apuntes de ejemplo', 'Para probar la app; llevan la etiqueta «ejemplo»', sample),
         st().state.readOnly ? null : row('trash', 'Borrar todos los datos', 'Deja la app vacía, como recién instalada', wipe),
         null)),
-      exportSection(row), offlineSection(row), desktopSection(row),
+      exportSection(row), offlineSection(row), LOCAL ? null : desktopSection(row),
       h('section', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h2', { text: 'Ayuda' })), h('div', { class: 'set-group' },
         Object.assign(row('keyboard', 'Atajos de teclado', null, sc), { className: 'set-row not-touch' }),
-        row('info', 'Cuaderno · Fase 5', 'Modelo de datos v' + Cu.schema.SCHEMA_VERSION, null)))));
+        LOCAL ? row('sparkles', 'Funciones de IA', Cu.env.AI_NOTICE + '.', null) : null,
+        row('info', 'Cuaderno · Fase 5', 'Modelo de datos v' + Cu.schema.SCHEMA_VERSION + (LOCAL ? ' · versión web' : ''), null)))));
   }
   function btn(label, fn, cls = 'btn-outline') { const b = h('button', { type: 'button', class: 'btn ' + cls, text: label }); b.addEventListener('click', fn); return b; }
   function exportSection(row) {
@@ -581,5 +594,5 @@
     L().dialog({ title: 'Atajos de teclado', body: g, wide: true, actions: [{ label: 'Cerrar', primary: true }] });
   }
 
-  Cu.views = { renderHome, renderSubject, renderPage, renderSearch, renderAI, renderSettings, renderPanel, palette, shortcutsDialog, paintPageTop, refreshProps, openPanel, renderTrash, aiTabs, topbarSimple, paletteOpen: () => paletteStack.length > 0, closePalette: () => paletteStack.forEach((l) => l.close()) };
+  Cu.views = { renderAINotice, renderHome, renderSubject, renderPage, renderSearch, renderAI, renderSettings, renderPanel, palette, shortcutsDialog, paintPageTop, refreshProps, openPanel, renderTrash, aiTabs, topbarSimple, paletteOpen: () => paletteStack.length > 0, closePalette: () => paletteStack.forEach((l) => l.close()) };
 })();

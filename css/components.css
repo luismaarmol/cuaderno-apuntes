@@ -475,4 +475,8 @@ body.dg-open #kbbar { display: none !important; }
 /* Copia sin conexión: se ocultan las acciones que modifican datos o usan la IA */
 .is-offline .page-hacts, .is-offline .tag-x, .is-offline .prop-btn.ph, .is-offline .needs-online,
 .is-offline [data-nav="new"], .is-offline [data-nav="ia"], .is-offline [data-nav="estudiar"], .is-offline .tree-add, .is-offline .blk-handle { display: none !important; }
+/* Versión web (fuera de Claude): sin IA, con un aviso discreto */
+.is-local [data-nav="ia"], .is-local [data-nav="estudiar"], .is-local .needs-ai { display: none !important; }
+.ai-off-note { margin: 0; padding: var(--s2) var(--s3); color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; }
+.sidebar .ai-off-note { flex: none; padding: 0 var(--s4) var(--s3); }
 .chip-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }

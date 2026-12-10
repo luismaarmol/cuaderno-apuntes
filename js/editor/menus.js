@@ -12,7 +12,7 @@
     let list = Cu.blocks.TYPES.map((t) => ({ ...t }));
     if (isTouch()) list.splice(list.findIndex((t) => t.type === 'image') + 1, 0, { type: 'image', camera: true, label: 'Foto con la cámara', icon: 'camera', desc: 'Haz una foto ahora', kw: 'camara foto pizarra' });
     list.splice(1, 0, { type: 'pagelink', label: 'Enlace a página', icon: 'page', desc: 'Busca otra página y enlázala ([[)', kw: 'enlace pagina link wiki conectar' });
-    list.push(
+    if (!(Cu.env && Cu.env.local)) list.push(
       { type: 'ai', tool: 'summary', label: 'Resumir con IA', icon: 'sparkles', desc: 'Resumen de la página o la sección', kw: 'ia resumir resumen claude' },
       { type: 'ai', tool: 'improve', label: 'Mejorar texto con IA', icon: 'sparkles', desc: 'Corregir, aclarar o estructurar', kw: 'ia mejorar corregir ortografia aclarar estructurar claude' },
       { type: 'ai', tool: 'diagram', label: 'Esquema con IA', icon: 'diagram', desc: 'Mapa conceptual, mental o de flujo', kw: 'ia esquema mapa conceptual mental diagrama flujo claude' },
@@ -222,7 +222,8 @@
     const conv = h('button', { type: 'button', class: 'btn', 'data-fmt': 'convert', html: 'Texto ' + Cu.icon('down', 'ic-sm') });
     keepSel(conv); conv.addEventListener('click', () => { const ed = Cu.app.editor; const id = ed && ed.currentId(); if (id) convertMenu(ed, id, conv); });
     const aiB = h('button', { type: 'button', class: 'btn ftb-ai', html: Cu.icon('sparkles', 'ic-sm') + 'IA' }); keepSel(aiB); aiB.addEventListener('click', () => { ftb.hidden = true; Cu.aiPanel.open('improve', { scope: 'selection' }); });
-    ftb.append(aiB, h('span', { class: 'sep' }), conv, h('span', { class: 'sep' }));
+    if (Cu.env && Cu.env.local) ftb.append(conv, h('span', { class: 'sep' }));
+    else ftb.append(aiB, h('span', { class: 'sep' }), conv, h('span', { class: 'sep' }));
     for (const [cmd, ic, label, k] of FMT) { const b = Cu.ibtn(ic, `${label} (${modName}+${k})`, { 'data-fmt': cmd }); keepSel(b); b.addEventListener('click', () => format(cmd)); ftb.append(b); }
     document.body.append(ftb);
     return ftb;
@@ -254,7 +255,7 @@
     const btn = (ic, label, fn, fmt) => { const b = Cu.ibtn(ic, label, fmt ? { 'data-fmt': fmt } : {}); keepSel(b); b.addEventListener('click', fn); return b; };
     bar.append(
       btn('plus', 'Insertar bloque', () => { const e = ed(), id = cur(); if (e && id) openPicker(e, id, null, { replaceEmpty: true }); }),
-      btn('sparkles', 'IA: resumir, mejorar, esquemas…', () => { Cu.aiPanel.open(); }),
+      ...(Cu.env && Cu.env.local ? [] : [btn('sparkles', 'IA: resumir, mejorar, esquemas…', () => { Cu.aiPanel.open(); })]),
       (() => { const b = btn('mic', 'Dictar', () => Cu.aiPanel.dictate()); b.setAttribute('data-dictate', ''); b.setAttribute('aria-pressed', 'false'); b.hidden = true; Cu.ai.dictationAvailable().then((ok) => { b.hidden = !ok; }); return b; })(),
       btn('text', 'Convertir bloque en…', () => { const e = ed(), id = cur(); if (e && id && Cu.schema.TEXT_TYPES.has(e.find(id)?.b.type)) convertMenu(e, id, null); else if (e && id) blockMenu(e, id, null); }),
       h('span', { class: 'sep' }),

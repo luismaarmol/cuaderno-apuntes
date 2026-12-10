@@ -134,8 +134,8 @@
   async function refresh() { saveSnap(); saveSnap.flush && saveSnap.flush(); await Cu.search.ensure().catch(() => {}); await put('contentAt', Date.now()).catch(() => {}); await syncImages(); }
 
   /* ---------- Avisos de conexión ---------- */
-  window.addEventListener('offline', () => { if (Cu.store.state.ready) Cu.layers.toast('Sin conexión. Puedes seguir leyendo; lo que escribas se guarda en este dispositivo y se sube al volver.', { ms: 7000 }); });
-  window.addEventListener('online', () => { if (Cu.store.state.ready && !Cu.store.state.offline) Cu.layers.toast('Conexión recuperada.', { ms: 2500 }); });
+  if (!(Cu.env && Cu.env.local)) window.addEventListener('offline', () => { if (Cu.store.state.ready) Cu.layers.toast('Sin conexión. Puedes seguir leyendo; lo que escribas se guarda en este dispositivo y se sube al volver.', { ms: 7000 }); });
+  if (!(Cu.env && Cu.env.local)) window.addEventListener('online', () => { if (Cu.store.state.ready && !Cu.store.state.offline) Cu.layers.toast('Conexión recuperada.', { ms: 2500 }); });
 
   Cu.offline = { enabled, withImages, setEnabled, setImages, start, load, getContent, imageUrl, info, clear, refresh, syncImages };
 })();
