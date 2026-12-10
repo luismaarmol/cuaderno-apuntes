@@ -21,6 +21,7 @@ La misma app funciona también en un navegador normal, como demo:
 - **Cuándo se activa:** si no hay `window.claude` y la página se sirve desde `*.github.io`, `localhost`, `127.0.0.1` o `file:` (o con `?local` en la URL). La lista está en `js/core/env.js` (`LOCAL_HOSTS`): si usas un dominio propio, añádelo ahí. `?claude` fuerza el comportamiento de Claude, para comprobarlo en local.
 - **Datos:** `js/data/localdb.js` imita las capacidades `db`, `user` y `assets` con la misma API y las mismas rutas (`data/users/local/ws_demo/…`), guardando todo en IndexedDB (`cuaderno-web`). El resto del código no cambia. Las pestañas abiertas a la vez se sincronizan con `BroadcastChannel`.
 - **Primera visita:** se cargan solos los apuntes de ejemplo (marca `cuaderno-web.seeded` en localStorage; «Borrar todos los datos» deja la app vacía y no los vuelve a cargar).
+- **Aviso de demo:** mientras haya páginas con la etiqueta «ejemplo», arriba aparece «Demo con datos ficticios» con el botón «Empezar de cero» (pide confirmación y borra todo). Cabe en una línea desde 320 px y respeta la muesca del iPhone.
 - **IA, dictado y app de Mac:** ocultos, con el aviso «Las funciones de IA solo están disponibles en la versión dentro de Claude». Las descargas (PDF, Markdown, copia, PNG) usan `<a download>`.
 - **Dentro de Claude no cambia nada:** todo lo anterior depende de `Cu.env.local`.
 - **Publicar:** GitHub → Settings → Pages → rama `main`, carpeta `/` (no hay paso de compilación).

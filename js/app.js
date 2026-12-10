@@ -145,6 +145,7 @@
     Cu.ai.dictationAvailable().catch(() => {});
     Cu.sidebar.render();
     route();
+    demoBanner();
     bootEl.classList.add('gone'); setTimeout(() => bootEl.remove(), 400);
     if (Cu.offline) Cu.offline.start();
     if (Cu.desktopApp) Cu.desktopApp.init();
@@ -157,6 +158,24 @@
     if (st().state.pages.size || st().state.subjects.size || st().state.readOnly) return;
     try { Cu.sample.create(); } catch (e) { console.warn('No se han podido crear los datos de ejemplo', e); }
   }
+  /** Modo local: aviso de demo mientras haya apuntes de ejemplo, con «Empezar de cero» (borra todo, con confirmación) */
+  function demoBanner() {
+    if (!LOCAL || !st().state.ready) return;
+    const has = st().livePages().some((p) => (p.tags || []).includes('ejemplo'));
+    let b = $('#demo-banner');
+    if (!has) { if (b) b.remove(); return; }
+    if (b) return;
+    const btn = h('button', { type: 'button', class: 'btn btn-sm btn-outline', text: 'Empezar de cero' });
+    btn.addEventListener('click', async () => {
+      if (!(await Cu.layers.confirm({ title: '¿Empezar de cero?', msg: 'Se borrarán los apuntes de ejemplo y todo lo que hayas creado en este navegador. No se puede deshacer.', ok: 'Borrar y empezar', danger: true }))) return;
+      btn.disabled = true; btn.textContent = 'Borrando…';
+      try { await Cu.sample.wipe(); } catch (e) { btn.disabled = false; btn.textContent = 'Empezar de cero'; Cu.layers.toast('No se ha podido borrar todo. Inténtalo de nuevo.', { err: true }); }
+    });
+    b = h('div', { id: 'demo-banner', class: 'banner info demo-banner', role: 'status' }, h('span', { class: 'demo-ic', html: Cu.icon('info', 'ic-sm') }), h('span', { class: 'demo-txt', text: 'Demo con datos ficticios' }), btn);
+    $('#main').prepend(b);
+  }
+  if (LOCAL) bus.on('pages', Cu.util.debounce(demoBanner, 150));
+
   function startOffline(snap, bootEl) {
     st().loadOffline(snap); document.documentElement.classList.add('is-offline');
     Cu.shell.applySettings(st().settings);
